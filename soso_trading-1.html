@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Soso's Trading Academy</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg:        #0d0b14;
+    --bg2:       #13101f;
+    --bg3:       #1a1628;
+    --card:      #1e1830;
+    --border:    #2a2240;
+    --purple:    #9b6dff;
+    --purple2:   #c084fc;
+    --pink:      #f472b6;
+    --pink2:     #fb7185;
+    --accent:    #e879f9;
+    --text:      #f0eaff;
+    --muted:     #8b7aa8;
+    --bull:      #34d399;
+    --bear:      #f87171;
+    --glow:      rgba(155,109,255,0.18);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--purple); border-radius: 4px; }
+
+  /* ── SIDEBAR NAV ── */
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    width: 220px;
+    z-index: 100;
+    background: rgba(13,11,20,0.96);
+    backdrop-filter: blur(24px);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 28px 16px 24px;
+    gap: 6px;
+  }
+
+  .nav-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.15rem;
+    line-height: 1.2;
+    padding: 0 8px 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+  .nav-logo span {
+    display: block;
+    background: linear-gradient(120deg, var(--purple2), var(--pink));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .nav-logo small {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.65rem;
+    color: var(--muted);
+    font-weight: 400;
+    -webkit-text-fill-color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .nav-section-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #3d3460;
+    padding: 10px 8px 4px;
+    font-weight: 600;
+  }
+
+  .nav-links {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+  }
+
+  .nav-links a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.83rem;
+    font-weight: 500;
+    padding: 9px 12px;
+    border-radius: 10px;
+    transition: all 0.2s;
+    white-space: nowrap;
+    position: relative;
+  }
+  .nav-links a .nav-icon {
+    font-size: 1rem;
+    width: 20px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .nav-links a:hover {
+    color: var(--text);
+    background: rgba(155,109,255,0.08);
+  }
+  .nav-links a.active {
+    color: var(--text);
+    background: linear-gradient(120deg, rgba(155,109,255,0.18), rgba(244,114,182,0.12));
+    border: 1px solid rgba(155,109,255,0.25);
+  }
+  .nav-links a.active .nav-icon {
+    filter: drop-shadow(0 0 6px var(--purple));
+  }
+  .nav-active-bar {
+    position: absolute;
+    left: 0; top: 20%; bottom: 20%;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: linear-gradient(180deg, var(--purple), var(--pink));
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .nav-links a.active .nav-active-bar { opacity: 1; }
+
+  .nav-footer {
+    padding: 12px 8px 0;
+    border-top: 1px solid var(--border);
+    font-size: 0.7rem;
+    color: #3d3460;
+  }
+  .nav-footer span {
+    background: linear-gradient(120deg, var(--purple2), var(--pink));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 600;
+  }
+
+  /* ── MAIN CONTENT OFFSET ── */
+  .page-wrap {
+    margin-left: 220px;
+  }
+
+  /* ── HAMBURGER (mobile only) ── */
+  .hamburger {
+    display: none;
+    position: fixed;
+    top: 14px; left: 14px;
+    z-index: 200;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    width: 40px; height: 40px;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 5px;
+    padding: 10px;
+    transition: all 0.2s;
+  }
+  .hamburger span {
+    display: block;
+    width: 18px; height: 2px;
+    background: var(--muted);
+    border-radius: 2px;
+    transition: all 0.3s;
+  }
+  .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  .sidebar-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 90;
+    backdrop-filter: blur(2px);
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    min-height: 100vh;
+    padding: 60px 36px 60px;
+    display: none;
+  }
+  section.active { display: block; }
+
+  .section-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* ── HERO ── */
+  #home {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 24px;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 0%, rgba(155,109,255,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 80% 80%, rgba(244,114,182,0.09) 0%, transparent 60%),
+      var(--bg);
+  }
+  #home.active { display: flex; flex-direction: column; }
+
+  .hero-eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--pink);
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease 0.2s forwards;
+  }
+
+  .hero-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.8rem, 7vw, 5.5rem);
+    line-height: 1.08;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease 0.35s forwards;
+  }
+  .hero-title span {
+    display: block;
+    background: linear-gradient(120deg, var(--purple2), var(--pink), var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 1.05rem;
+    color: var(--muted);
+    max-width: 520px;
+    margin: 0 auto 40px;
+    line-height: 1.7;
+    opacity: 0;
+    animation: fadeUp 0.7s ease 0.5s forwards;
+  }
+
+  .hero-btns {
+    display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.7s ease 0.65s forwards;
+  }
+
+  .progress-ring {
+    width: 120px; height: 120px;
+    margin: 50px auto 0;
+    position: relative;
+    opacity: 0;
+    animation: fadeUp 0.7s ease 0.8s forwards;
+  }
+  .progress-ring svg { transform: rotate(-90deg); }
+  .progress-ring-label {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-size: 1.4rem; font-weight: 700;
+    color: var(--purple2);
+  }
+  .progress-ring-label small { font-size: 0.65rem; color: var(--muted); font-weight: 400; }
+
+  .section-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin-top: 50px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease 1s forwards;
+  }
+
+  .s-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.25s;
+    text-align: left;
+  }
+  .s-card:hover {
+    border-color: var(--purple);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px var(--glow);
+  }
+  .s-card .s-icon { font-size: 1.6rem; margin-bottom: 10px; }
+  .s-card .s-title { font-size: 0.9rem; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .s-card .s-desc { font-size: 0.75rem; color: var(--muted); line-height: 1.5; }
+  .s-card .s-status {
+    margin-top: 12px;
+    font-size: 0.7rem;
+    color: var(--purple2);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .s-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--purple2); }
+
+  /* ── BUTTONS ── */
+  .btn {
+    padding: 12px 26px;
+    border-radius: 30px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.25s;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-primary {
+    background: linear-gradient(120deg, var(--purple), var(--pink));
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(155,109,255,0.35);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(155,109,255,0.5); }
+  .btn-ghost {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--muted);
+  }
+  .btn-ghost:hover { border-color: var(--purple2); color: var(--purple2); }
+
+  /* ── SECTION HEADERS ── */
+  .page-header {
+    margin-bottom: 44px;
+  }
+  .page-eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--pink);
+    margin-bottom: 12px;
+  }
+  .page-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    line-height: 1.1;
+    margin-bottom: 14px;
+  }
+  .page-title em { font-style: italic; color: var(--purple2); }
+  .page-sub { color: var(--muted); font-size: 1rem; max-width: 560px; line-height: 1.65; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+  }
+  .card-title {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 14px;
+    color: var(--text);
+  }
+
+  /* ── TAGS ── */
+  .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .tag-bull { background: rgba(52,211,153,0.15); color: var(--bull); }
+  .tag-bear { background: rgba(248,113,113,0.15); color: var(--bear); }
+  .tag-neutral { background: rgba(139,122,168,0.2); color: var(--muted); }
+  .tag-purple { background: rgba(155,109,255,0.15); color: var(--purple2); }
+
+  /* ── CANDLESTICKS ── */
+  .pattern-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 28px;
+    align-items: start;
+  }
+  .pattern-list { display: flex; flex-direction: column; gap: 8px; }
+  .pattern-item {
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .pattern-item:hover { border-color: var(--purple); background: rgba(155,109,255,0.07); }
+  .pattern-item.active {
+    border-color: var(--purple);
+    background: rgba(155,109,255,0.12);
+  }
+  .pattern-item-name { font-size: 0.85rem; font-weight: 500; }
+  .pattern-right { display: flex; flex-direction: column; gap: 18px; }
+  .canvas-box {
+    background: #080610;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    padding: 20px;
+  }
+  canvas { display: block; width: 100%; height: auto; border-radius: 8px; }
+
+  .exp-box { display: flex; flex-direction: column; gap: 16px; }
+  .exp-section { }
+  .exp-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--pink);
+    margin-bottom: 6px;
+  }
+  .exp-text { font-size: 0.9rem; color: var(--muted); line-height: 1.7; }
+  .key-insight {
+    background: rgba(155,109,255,0.08);
+    border-left: 3px solid var(--purple);
+    padding: 14px 18px;
+    border-radius: 0 10px 10px 0;
+    font-size: 0.88rem;
+    color: var(--text);
+    line-height: 1.65;
+  }
+
+  /* ── PRICE ACTION ── */
+  .lesson-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 18px;
+    margin-bottom: 36px;
+  }
+  .lesson-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .lesson-card:hover {
+    border-color: var(--purple2);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px var(--glow);
+  }
+  .lesson-card.open { border-color: var(--purple); }
+  .lesson-header { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+  .lesson-icon { font-size: 1.8rem; }
+  .lesson-name { font-size: 1rem; font-weight: 600; }
+  .lesson-preview { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+  .lesson-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+  }
+  .lesson-body.expanded { max-height: 600px; }
+  .lesson-divider { height: 1px; background: var(--border); margin: 16px 0; }
+  .lesson-content { font-size: 0.87rem; color: var(--muted); line-height: 1.75; }
+  .lesson-content strong { color: var(--purple2); font-weight: 600; }
+
+  /* ── MARKET STRUCTURE ── */
+  .struct-tabs {
+    display: flex; gap: 8px; margin-bottom: 28px; flex-wrap: wrap;
+  }
+  .struct-tab {
+    padding: 8px 20px;
+    border-radius: 24px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .struct-tab:hover { border-color: var(--purple2); color: var(--purple2); }
+  .struct-tab.active {
+    background: linear-gradient(120deg, rgba(155,109,255,0.2), rgba(244,114,182,0.2));
+    border-color: var(--purple);
+    color: var(--text);
+  }
+  .struct-content { display: none; }
+  .struct-content.active { display: block; }
+  .struct-visual {
+    background: #080610;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .info-block {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .info-block h4 { font-size: 0.9rem; font-weight: 600; margin-bottom: 10px; color: var(--purple2); }
+  .info-block p { font-size: 0.85rem; color: var(--muted); line-height: 1.65; }
+
+  /* ── ENTRY MODELS ── */
+  .entry-steps {
+    display: flex; flex-direction: column; gap: 16px;
+    margin-bottom: 28px;
+  }
+  .entry-step {
+    display: flex; gap: 18px; align-items: flex-start;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    transition: all 0.2s;
+  }
+  .entry-step:hover { border-color: var(--purple); }
+  .step-num {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.85rem; flex-shrink: 0;
+  }
+  .step-body h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 6px; }
+  .step-body p { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+
+  /* ── RISK MANAGEMENT ── */
+  .risk-calc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 28px;
+  }
+  .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+  .calc-field { display: flex; flex-direction: column; gap: 6px; }
+  .calc-field label { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; }
+  .calc-field input {
+    background: var(--bg3);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-size: 0.9rem;
+    font-family: 'JetBrains Mono', monospace;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .calc-field input:focus { border-color: var(--purple); }
+  .calc-result {
+    margin-top: 20px;
+    padding: 18px;
+    background: rgba(155,109,255,0.08);
+    border: 1px solid rgba(155,109,255,0.3);
+    border-radius: 12px;
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 12px;
+  }
+  .result-item { text-align: center; }
+  .result-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.3rem; font-weight: 700;
+    color: var(--purple2);
+  }
+  .result-label { font-size: 0.7rem; color: var(--muted); margin-top: 4px; }
+
+  /* ── QUIZ ── */
+  .quiz-box {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .quiz-progress { height: 4px; background: var(--border); border-radius: 2px; margin-bottom: 36px; }
+  .quiz-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--purple), var(--pink));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+  .quiz-q {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    line-height: 1.35;
+    margin-bottom: 28px;
+  }
+  .quiz-options { display: flex; flex-direction: column; gap: 12px; }
+  .quiz-opt {
+    padding: 16px 20px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: var(--muted);
+    transition: all 0.2s;
+    background: var(--card);
+    text-align: left;
+  }
+  .quiz-opt:hover { border-color: var(--purple2); color: var(--text); }
+  .quiz-opt.correct { border-color: var(--bull); background: rgba(52,211,153,0.1); color: var(--bull); }
+  .quiz-opt.wrong { border-color: var(--bear); background: rgba(248,113,113,0.1); color: var(--bear); }
+  .quiz-feedback {
+    margin-top: 18px;
+    padding: 16px 20px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct { background: rgba(52,211,153,0.08); border: 1px solid rgba(52,211,153,0.3); color: var(--bull); }
+  .quiz-feedback.wrong { background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.3); color: var(--bear); }
+  .quiz-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 26px; }
+  .quiz-score { font-size: 0.85rem; color: var(--muted); }
+
+  /* ── PRACTICE ── */
+  .practice-scene {
+    background: #080610;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .practice-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .practice-btn {
+    padding: 10px 20px;
+    border-radius: 24px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+  .practice-btn:hover { border-color: var(--purple2); color: var(--purple2); }
+  .practice-btn.long { border-color: var(--bull); color: var(--bull); background: rgba(52,211,153,0.07); }
+  .practice-btn.short { border-color: var(--bear); color: var(--bear); background: rgba(248,113,113,0.07); }
+  .practice-btn.neutral { border-color: var(--muted); }
+  .practice-result {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    display: none;
+  }
+  .practice-result.show { display: block; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(22px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { opacity: 0; animation: fadeUp 0.5s ease forwards; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .sidebar {
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      width: 240px;
+    }
+    .sidebar.open {
+      transform: translateX(0);
+      box-shadow: 6px 0 40px rgba(0,0,0,0.5);
+    }
+    .sidebar-overlay.show { display: block; }
+    .hamburger { display: flex; }
+    .page-wrap { margin-left: 0; }
+    section { padding: 70px 16px 50px; }
+    .pattern-layout { grid-template-columns: 1fr; }
+    .two-col { grid-template-columns: 1fr; }
+    .calc-grid { grid-template-columns: 1fr; }
+    .calc-result { grid-template-columns: 1fr; }
+    .pattern-list { flex-direction: row; overflow-x: auto; padding-bottom: 6px; }
+    .pattern-item { flex-shrink: 0; }
+  }
+
+  /* ── TOOLTIP ── */
+  .tooltip { position: relative; }
+  .tooltip-text {
+    display: none;
+    position: absolute;
+    bottom: 130%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.75rem;
+    color: var(--text);
+    white-space: nowrap;
+    z-index: 200;
+  }
+  .tooltip:hover .tooltip-text { display: block; }
+
+  /* ── GLOSSARY PILL ── */
+  .gl {
+    border-bottom: 1px dashed var(--purple2);
+    cursor: help;
+    color: var(--purple2);
+  }
+</style>
+</head>
+<body>
+
+<div class="hamburger" id="hamburger" onclick="toggleSidebar()">
+  <span></span><span></span><span></span>
+</div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<nav class="sidebar" id="sidebar">
+  <div class="nav-logo">
+    <small>Your Academy</small>
+    <span>Soso ✦</span>
+  </div>
+  <div class="nav-section-label">Learn</div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#" data-section="home" class="active"><span class="nav-active-bar"></span><span class="nav-icon">🏠</span>Home</a></li>
+    <li><a href="#" data-section="candles"><span class="nav-active-bar"></span><span class="nav-icon">🕯️</span>Candlesticks</a></li>
+    <li><a href="#" data-section="priceaction"><span class="nav-active-bar"></span><span class="nav-icon">📈</span>Price Action</a></li>
+    <li><a href="#" data-section="structure"><span class="nav-active-bar"></span><span class="nav-icon">🏗️</span>Market Structure</a></li>
+    <li><a href="#" data-section="entry"><span class="nav-active-bar"></span><span class="nav-icon">🎯</span>Entry Models</a></li>
+    <li><a href="#" data-section="risk"><span class="nav-active-bar"></span><span class="nav-icon">🛡️</span>Risk Management</a></li>
+    <div class="nav-section-label" style="margin-top:8px">Practice</div>
+    <li><a href="#" data-section="quiz"><span class="nav-active-bar"></span><span class="nav-icon">🧠</span>Quiz</a></li>
+    <li><a href="#" data-section="practice"><span class="nav-active-bar"></span><span class="nav-icon">🔭</span>Practice Mode</a></li>
+  </ul>
+  <div class="nav-footer">Made with 💜 by <span>JKB Global</span></div>
+</nav>
+
+<div class="page-wrap">
+
+<!-- ══════════════════════════════════════════════ HOME -->
+<section id="home" class="active">
+  <div class="hero-eyebrow">Your personal trading academy</div>
+  <h1 class="hero-title">
+    Learn to read<br>
+    <span>every candle.</span>
+  </h1>
+  <p class="hero-sub">
+    Hey Soso 🌸 — this is your space to understand forex charts from the ground up. No jargon, no rush. Just you, the charts, and real knowledge.
+  </p>
+  <div class="hero-btns">
+    <button class="btn btn-primary" onclick="goTo('candles')">Start Learning →</button>
+    <button class="btn btn-ghost" onclick="goTo('quiz')">Test Yourself</button>
+  </div>
+  <div class="progress-ring">
+    <svg width="120" height="120" viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="50" fill="none" stroke="#1e1830" stroke-width="8"/>
+      <circle cx="60" cy="60" r="50" fill="none"
+        stroke="url(#ringGrad)" stroke-width="8"
+        stroke-dasharray="314" stroke-dashoffset="314"
+        id="progressCircle" stroke-linecap="round"/>
+      <defs>
+        <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#9b6dff"/>
+          <stop offset="100%" stop-color="#f472b6"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <div class="progress-ring-label">
+      <span id="progressPct">0%</span>
+      <small>progress</small>
+    </div>
+  </div>
+  <div class="section-cards">
+    <div class="s-card" onclick="goTo('candles')">
+      <div class="s-icon">🕯️</div>
+      <div class="s-title">Candlestick Patterns</div>
+      <div class="s-desc">The alphabet of price action. Learn what each candle tells you.</div>
+      <div class="s-status"><div class="s-dot"></div> 11 patterns</div>
+    </div>
+    <div class="s-card" onclick="goTo('priceaction')">
+      <div class="s-icon">📈</div>
+      <div class="s-title">Price Action</div>
+      <div class="s-desc">Support, resistance, trendlines — reading the market without indicators.</div>
+      <div class="s-status"><div class="s-dot"></div> 6 concepts</div>
+    </div>
+    <div class="s-card" onclick="goTo('structure')">
+      <div class="s-icon">🏗️</div>
+      <div class="s-title">Market Structure</div>
+      <div class="s-desc">Highs, lows, BOS, CHoCH — how markets move in waves.</div>
+      <div class="s-status"><div class="s-dot"></div> 4 concepts</div>
+    </div>
+    <div class="s-card" onclick="goTo('entry')">
+      <div class="s-icon">🎯</div>
+      <div class="s-title">Entry Models</div>
+      <div class="s-desc">How to combine everything into real trade setups.</div>
+      <div class="s-status"><div class="s-dot"></div> 3 models</div>
+    </div>
+    <div class="s-card" onclick="goTo('risk')">
+      <div class="s-icon">🛡️</div>
+      <div class="s-title">Risk Management</div>
+      <div class="s-desc">Protect your money. Calculate lot size, SL, and RR.</div>
+      <div class="s-status"><div class="s-dot"></div> Calculator included</div>
+    </div>
+    <div class="s-card" onclick="goTo('quiz')">
+      <div class="s-icon">🧠</div>
+      <div class="s-title">Quiz</div>
+      <div class="s-desc">Test what you've learned. Instant feedback on every answer.</div>
+      <div class="s-status"><div class="s-dot"></div> 15 questions</div>
+    </div>
+    <div class="s-card" onclick="goTo('practice')">
+      <div class="s-icon">🔭</div>
+      <div class="s-title">Practice Mode</div>
+      <div class="s-desc">Look at a chart, make a call, see if you were right.</div>
+      <div class="s-status"><div class="s-dot"></div> 8 scenarios</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════ CANDLESTICKS -->
+<section id="candles">
+<div class="section-inner">
+  <div class="page-header">
+    <div class="page-eyebrow">Section 1</div>
+    <h2 class="page-title">Candlestick <em>Patterns</em></h2>
+    <p class="page-sub">Every candle is a story. It shows you exactly what buyers and sellers did during that time period — who won, who lost, and by how much.</p>
+  </div>
+  <div class="pattern-layout">
+    <div class="pattern-list" id="patternList"></div>
+    <div class="pattern-right">
+      <div class="canvas-box">
+        <canvas id="candleCanvas" width="560" height="260"></canvas>
+      </div>
+      <div class="card exp-box" id="candleExp"></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════════ PRICE ACTION -->
+<section id="priceaction">
+<div class="section-inner">
+  <div class="page-header">
+    <div class="page-eyebrow">Section 2</div>
+    <h2 class="page-title">Price <em>Action</em></h2>
+    <p class="page-sub">Price action means reading charts with your eyes — no complex indicators needed. Just understanding what price is doing and why it matters.</p>
+  </div>
+  <div class="lesson-grid" id="lessonGrid"></div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════════ MARKET STRUCTURE -->
+<section id="structure">
+<div class="section-inner">
+  <div class="page-header">
+    <div class="page-eyebrow">Section 3</div>
+    <h2 class="page-title">Market <em>Structure</em></h2>
+    <p class="page-sub">Markets don't move randomly. They move in waves — creating highs and lows that tell you what's in control: buyers or sellers.</p>
+  </div>
+  <div class="struct-tabs" id="structTabs"></div>
+  <div id="structContents"></div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════════ ENTRY MODELS -->
+<section id="entry">
+<div class="section-inner">
+  <div class="page-header">
+    <div class="page-eyebrow">Section 4</div>
+    <h2 class="page-title">Entry <em>Models</em></h2>
+    <p class="page-sub">A setup is when everything lines up — structure, pattern, and level. These are the three models for finding a good trade entry.</p>
+  </div>
+  <div class="entry-steps" id="entrySteps"></div>
+  <div class="card" style="margin-top:20px">
+    <div class="card-title">The Entry Checklist</div>
+    <div id="checklistItems" style="display:flex;flex-direction:column;gap:10px;margin-top:4px"></div>
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════════ RISK MANAGEMENT -->
+<section id="risk">
+<div class="section-inner">
+  <div class="page-header">
+    <div class="page-eyebrow">Section 5</div>
+    <h2 class="page-title">Risk <em>Management</em></h2>
+    <p class="page-sub">This section could save your account. Before you ever think about profits, you need to know exactly how much you're risking — and whether it's worth it.</p>
+  </div>
+  <div class="risk-calc">
+    <div class="card-title">📐 Position Size Calculator</div>
+    <p style="font-size:0.85rem;color:var(--muted);margin-top:4px">Fill in your trade details — see exactly what you're risking.</p>
+    <div class="calc-grid">
+      <div class="calc-field">
+        <label>Account Balance ($)</label>
+        <input type="number" id="cBalance" value="500" oninput="calcRisk()">
+      </div>
+      <div class="calc-field">
+        <label>Risk % per trade</label>
+        <input type="number" id="cRisk" value="1" step="0.1" oninput="calcRisk()">
+      </div>
+      <div class="calc-field">
+        <label>Stop Loss (pips)</label>
+        <input type="number" id="cSL" value="20" oninput="calcRisk()">
+      </div>
+      <div class="calc-field">
+        <label>Take Profit (pips)</label>
+        <input type="number" id="cTP" value="40" oninput="calcRisk()">
+      </div>
+    </div>
+    <div class="calc-result" id="calcResult">
+      <div class="result-item"><div class="result-val" id="rDollar">$5.00</div><div class="result-label">Max Loss</div></div>
+      <div class="result-item"><div class="result-val" id="rRR">1 : 2</div><div class="result-label">Risk/Reward</div></div>
+      <div class="result-item"><div class="result-val" id="rProfit">$10.00</div><div class="result-label">Potential Profit</div></div>
+    </div>
+  </div>
+  <div class="lesson-grid" id="riskLessons"></div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════════ QUIZ -->
+<section id="quiz">
+<div class="section-inner">
+  <div class="page-header">
+    <div class="page-eyebrow">Section 6</div>
+    <h2 class="page-title">Test <em>Yourself</em></h2>
+    <p class="page-sub">Let's see how much you've picked up. Each question has detailed feedback so you learn even when you get it wrong.</p>
+  </div>
+  <div class="quiz-box">
+    <div class="quiz-progress"><div class="quiz-bar" id="quizBar" style="width:0%"></div></div>
+    <div id="quizBody"></div>
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════════ PRACTICE -->
+<section id="practice">
+<div class="section-inner">
+  <div class="page-header">
+    <div class="page-eyebrow">Section 7</div>
+    <h2 class="page-title">Practice <em>Mode</em></h2>
+    <p class="page-sub">Look at a chart scenario, decide what you'd do, then see the answer and reasoning. Real reading practice — no live money involved.</p>
+  </div>
+  <div class="practice-scene">
+    <canvas id="practiceCanvas" width="760" height="300"></canvas>
+  </div>
+  <div id="practiceQuestion" style="font-size:1.05rem;font-weight:600;margin-bottom:16px;color:var(--text)"></div>
+  <div class="practice-btns" id="practiceBtns"></div>
+  <div class="practice-result" id="practiceResult"></div>
+  <div style="display:flex;gap:12px;margin-top:20px">
+    <button class="btn btn-primary" onclick="nextScenario()">Next Scenario →</button>
+    <span id="scenarioCount" style="font-size:0.85rem;color:var(--muted);align-self:center"></span>
+  </div>
+</div>
+</section>
+
+<script>
+// ═══════════════════════════════════ SIDEBAR TOGGLE
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const hb = document.getElementById('hamburger');
+  const ov = document.getElementById('sidebarOverlay');
+  sb.classList.toggle('open');
+  hb.classList.toggle('open');
+  ov.classList.toggle('show');
+}
+
+// ═══════════════════════════════════ NAVIGATION
+const sections = document.querySelectorAll('section');
+const navLinks = document.querySelectorAll('.nav-links a');
+
+function goTo(id) {
+  sections.forEach(s => s.classList.remove('active'));
+  navLinks.forEach(a => a.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelector(`[data-section="${id}"]`)?.classList.add('active');
+  // close sidebar on mobile after nav
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('hamburger').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('show');
+  window.scrollTo(0,0);
+  if (id === 'candles') renderFirstPattern();
+  if (id === 'structure') renderStructure();
+  if (id === 'practice') renderScenario();
+  updateProgress();
+}
+
+navLinks.forEach(a => a.addEventListener('click', e => {
+  e.preventDefault();
+  goTo(a.dataset.section);
+}));
+
+// ═══════════════════════════════════ PROGRESS
+let visited = new Set(['home']);
+function updateProgress() {
+  const active = document.querySelector('section.active')?.id;
+  if (active) visited.add(active);
+  const total = 8;
+  const pct = Math.round((visited.size / total) * 100);
+  document.getElementById('progressPct').textContent = pct + '%';
+  const offset = 314 - (314 * pct / 100);
+  document.getElementById('progressCircle').style.strokeDashoffset = offset;
+}
+
+// ═══════════════════════════════════ CANDLE DATA
+const patterns = [
+  {
+    id: 'bullish_engulf', name: 'Bullish Engulfing', signal: 'bull',
+    candles: [
+      { o: 220, c: 180, h: 230, l: 165, color: '#f87171' },
+      { o: 175, c: 255, h: 265, l: 160, color: '#34d399' }
+    ],
+    what: 'A small red candle followed by a big green candle that swallows it whole.',
+    psychology: 'Sellers pushed down on candle 1. Buyers showed up so hard on candle 2 they wiped out everything the sellers did — and more. This is a momentum shift.',
+    context: 'Most powerful at the bottom of a downtrend or at a support level.',
+    trade: 'Go long after the engulfing candle closes. Stop below its low.'
+  },
+  {
+    id: 'bearish_engulf', name: 'Bearish Engulfing', signal: 'bear',
+    candles: [
+      { o: 160, c: 220, h: 230, l: 150, color: '#34d399' },
+      { o: 230, c: 150, h: 250, l: 140, color: '#f87171' }
+    ],
+    what: 'A small green candle followed by a large red candle that swallows it.',
+    psychology: 'Buyers pushed up. Sellers came in harder and erased all of it. Bears won decisively.',
+    context: 'Most powerful at the top of an uptrend or at a resistance level.',
+    trade: 'Go short after the engulfing candle closes. Stop above its high.'
+  },
+  {
+    id: 'hammer', name: 'Hammer', signal: 'bull',
+    candles: [
+      { o: 200, c: 190, h: 208, l: 100, color: '#f87171' },
+      { o: 190, c: 210, h: 215, l: 185, color: '#34d399' }
+    ],
+    what: 'Small body, long lower wick. Like a hammer: small head, long handle below.',
+    psychology: 'Sellers pushed price way down (long wick). Buyers rejected it and pushed back up. Buyers defended strongly.',
+    context: 'Only valid at the bottom of a downtrend or at a support zone.',
+    trade: 'Buy above the hammer\'s high. Stop below the wick.'
+  },
+  {
+    id: 'shooting_star', name: 'Shooting Star', signal: 'bear',
+    candles: [
+      { o: 160, c: 175, h: 270, l: 155, color: '#34d399' },
+      { o: 175, c: 160, h: 180, l: 152, color: '#f87171' }
+    ],
+    what: 'Small body, long upper wick. Price shot up, then got rejected back down.',
+    psychology: 'Buyers pushed price high. Sellers refused it and crushed it back down. Buyers tried and failed.',
+    context: 'Only valid at the top of an uptrend or at a resistance zone.',
+    trade: 'Sell below the shooting star\'s low. Stop above the wick.'
+  },
+  {
+    id: 'doji', name: 'Doji', signal: 'neutral',
+    candles: [
+      { o: 200, c: 185, h: 210, l: 170, color: '#f87171' },
+      { o: 185, c: 185, h: 240, l: 130, color: '#8b7aa8' }
+    ],
+    what: 'Open and close are almost the same. Tiny body, wicks on both sides.',
+    psychology: 'Perfect tug-of-war. Neither buyers nor sellers won. This is pure indecision.',
+    context: 'Doji at resistance = bears might take over. Doji at support = bulls might step in. Context decides.',
+    trade: 'Don\'t trade the doji itself. Trade what happens next.'
+  },
+  {
+    id: 'morning_star', name: 'Morning Star', signal: 'bull',
+    candles: [
+      { o: 230, c: 185, h: 235, l: 175, color: '#f87171' },
+      { o: 183, c: 178, h: 192, l: 165, color: '#8b7aa8' },
+      { o: 180, c: 240, h: 248, l: 175, color: '#34d399' }
+    ],
+    what: '3-candle pattern: big red, tiny middle, big green. Like dawn after darkness.',
+    psychology: 'Sellers dominate (candle 1). Indecision appears (candle 2). Buyers take over (candle 3). Trend is reversing.',
+    context: 'After a sustained downtrend. The tinier the middle candle, the stronger the signal.',
+    trade: 'Buy when candle 3 closes. Stop below the lowest low of the pattern.'
+  },
+  {
+    id: 'evening_star', name: 'Evening Star', signal: 'bear',
+    candles: [
+      { o: 160, c: 215, h: 222, l: 155, color: '#34d399' },
+      { o: 216, c: 220, h: 232, l: 212, color: '#34d399' },
+      { o: 220, c: 162, h: 224, l: 155, color: '#f87171' }
+    ],
+    what: '3-candle: big green, tiny middle, big red. The party is ending.',
+    psychology: 'Buyers ran up (candle 1). Pause at the top (candle 2). Sellers slam it down (candle 3). Reversal confirmed.',
+    context: 'After a sustained uptrend. This is one of the most reliable reversal patterns.',
+    trade: 'Sell when candle 3 closes. Stop above the highest high of the pattern.'
+  },
+  {
+    id: 'pin_bar', name: 'Pin Bar (Bearish)', signal: 'bear',
+    candles: [
+      { o: 175, c: 195, h: 200, l: 165, color: '#34d399' },
+      { o: 200, c: 175, h: 290, l: 168, color: '#f87171' }
+    ],
+    what: 'Long upper wick, tiny body near the bottom. A spike that got rejected.',
+    psychology: 'Price was pushed into a resistance zone. Sellers rejected it violently. The long wick is the proof.',
+    context: 'At resistance = short signal. The longer the wick, the stronger the rejection.',
+    trade: 'Short below the pin bar\'s low. Stop above the wick.'
+  },
+  {
+    id: 'inside_bar', name: 'Inside Bar', signal: 'neutral',
+    candles: [
+      { o: 165, c: 215, h: 225, l: 155, color: '#34d399' },
+      { o: 205, c: 185, h: 215, l: 162, color: '#f87171' }
+    ],
+    what: 'Second candle fits completely inside the first candle\'s range.',
+    psychology: 'Compression. The market is coiling up like a spring. A big move is coming.',
+    context: 'The direction of the breakout is the trade direction. Up = buy, down = sell.',
+    trade: 'Buy if price breaks above the first candle\'s high. Sell if it breaks below the low.'
+  },
+  {
+    id: '3soldiers', name: 'Three White Soldiers', signal: 'bull',
+    candles: [
+      { o: 150, c: 185, h: 192, l: 145, color: '#34d399' },
+      { o: 185, c: 215, h: 222, l: 180, color: '#34d399' },
+      { o: 215, c: 248, h: 255, l: 210, color: '#34d399' }
+    ],
+    what: 'Three consecutive green candles, each closing higher than the last.',
+    psychology: 'Steady, sustained buying. No panic, no reversal. Buyers are in full control across three sessions.',
+    context: 'Strong continuation or reversal confirmation signal. Momentum is real.',
+    trade: 'Buy on a pullback after the pattern. The trend is confirmed upward.'
+  },
+  {
+    id: '3crows', name: 'Three Black Crows', signal: 'bear',
+    candles: [
+      { o: 240, c: 205, h: 245, l: 198, color: '#f87171' },
+      { o: 205, c: 175, h: 210, l: 168, color: '#f87171' },
+      { o: 175, c: 142, h: 180, l: 136, color: '#f87171' }
+    ],
+    what: 'Three consecutive red candles, each closing lower than the last.',
+    psychology: 'Sustained selling. Sellers show up session after session. Bears are dominant.',
+    context: 'After an uptrend = reversal. During a downtrend = strong continuation.',
+    trade: 'Short on a pullback after the pattern. The downtrend is confirmed.'
+  }
+];
+
+let activePattern = 0;
+
+function buildPatternList() {
+  const list = document.getElementById('patternList');
+  list.innerHTML = '';
+  patterns.forEach((p, i) => {
+    const div = document.createElement('div');
+    div.className = 'pattern-item' + (i === activePattern ? ' active' : '');
+    div.innerHTML = `
+      <span class="pattern-item-name">${p.name}</span>
+      <span class="tag tag-${p.signal === 'bull' ? 'bull' : p.signal === 'bear' ? 'bear' : 'neutral'}">${p.signal}</span>
+    `;
+    div.onclick = () => { activePattern = i; buildPatternList(); drawPattern(i); renderExp(i); };
+    list.appendChild(div);
+  });
+}
+
+function renderFirstPattern() {
+  buildPatternList();
+  drawPattern(0);
+  renderExp(0);
+}
+
+function drawPattern(idx) {
+  const cvs = document.getElementById('candleCanvas');
+  const ctx = cvs.getContext('2d');
+  const W = cvs.width, H = cvs.height;
+  const p = patterns[idx];
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#080610'; ctx.fillRect(0, 0, W, H);
+
+  // Grid
+  ctx.strokeStyle = '#1e1830'; ctx.lineWidth = 1;
+  for (let i = 1; i < 4; i++) {
+    ctx.beginPath(); ctx.moveTo(0, H * i / 4); ctx.lineTo(W, H * i / 4); ctx.stroke();
+  }
+
+  const n = p.candles.length;
+  const colW = W / (n + 1);
+  const padTop = 30, padBot = 30;
+  const chartH = H - padTop - padBot;
+
+  const allHigh = Math.max(...p.candles.map(c => c.h));
+  const allLow  = Math.min(...p.candles.map(c => c.l));
+  const range = allHigh - allLow || 1;
+  const toY = v => padTop + chartH * (1 - (v - allLow) / range);
+
+  p.candles.forEach((c, i) => {
+    const cx = colW * (i + 1);
+    const bw = colW * 0.45;
+    const oy = toY(c.o), cy = toY(c.c), hy = toY(c.h), ly = toY(c.l);
+
+    // Wick
+    ctx.strokeStyle = c.color; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx, hy); ctx.lineTo(cx, ly); ctx.stroke();
+
+    // Body
+    const bodyTop = Math.min(oy, cy);
+    const bodyH = Math.max(Math.abs(cy - oy), 3);
+    ctx.fillStyle = c.color;
+    ctx.fillRect(cx - bw / 2, bodyTop, bw, bodyH);
+
+    // Label
+    ctx.fillStyle = '#4a4268'; ctx.font = '11px Inter';
+    ctx.textAlign = 'center';
+    ctx.fillText(`C${i + 1}`, cx, H - 8);
+  });
+}
+
+function renderExp(idx) {
+  const p = patterns[idx];
+  const box = document.getElementById('candleExp');
+  box.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <span style="font-family:'DM Serif Display',serif;font-size:1.4rem">${p.name}</span>
+      <span class="tag tag-${p.signal === 'bull' ? 'bull' : p.signal === 'bear' ? 'bear' : 'neutral'}">${p.signal === 'bull' ? '▲ Bullish' : p.signal === 'bear' ? '▼ Bearish' : '◆ Neutral'}</span>
+    </div>
+    <div class="exp-section"><div class="exp-label">What it looks like</div><div class="exp-text">${p.what}</div></div>
+    <div class="exp-section"><div class="exp-label">Market Psychology</div><div class="exp-text">${p.psychology}</div></div>
+    <div class="key-insight">📍 <strong>Context:</strong> ${p.context}</div>
+    <div class="exp-section"><div class="exp-label">How to Trade It</div><div class="exp-text">${p.trade}</div></div>
+  `;
+}
+
+// ═══════════════════════════════════ PRICE ACTION LESSONS
+const lessons = [
+  {
+    icon: '🔴', name: 'Support Levels',
+    preview: 'A floor where buyers keep stepping in to stop price falling further.',
+    content: `<strong>What it is:</strong> A price area where buying demand is strong enough to stop the price dropping. Think of it as a floor.<br><br><strong>How to spot it:</strong> Look for areas where price bounced UP multiple times. The more bounces, the stronger the support.<br><br><strong>Why it works:</strong> Traders remember where price bounced before. They place their buy orders there again, creating a self-fulfilling cycle.<br><br><strong>Trading it:</strong> When price returns to support, look for a bullish candlestick pattern as confirmation, then go long.`
+  },
+  {
+    icon: '🔵', name: 'Resistance Levels',
+    preview: 'A ceiling where sellers keep stepping in to stop price rising further.',
+    content: `<strong>What it is:</strong> A price area where selling pressure is strong enough to stop price rising. Like a ceiling that keeps getting hit.<br><br><strong>How to spot it:</strong> Look for areas where price rejected DOWN multiple times from the same zone.<br><br><strong>Why it works:</strong> Traders who bought at resistance got trapped. When price returns, they sell to break even — adding to selling pressure.<br><br><strong>Trading it:</strong> When price returns to resistance, look for a bearish candlestick pattern, then go short.`
+  },
+  {
+    icon: '📐', name: 'Trend Lines',
+    preview: 'A diagonal line connecting highs or lows that shows the direction of price.',
+    content: `<strong>What it is:</strong> A line drawn across multiple highs (downtrend) or multiple lows (uptrend) that shows price direction.<br><br><strong>How to draw it:</strong> Connect at least 2 swing lows for an uptrend line. Connect at least 2 swing highs for a downtrend line. The more touches, the more valid.<br><br><strong>Why it works:</strong> Shows the slope of momentum. When price breaks the trendline, momentum is changing.<br><br><strong>Trading it:</strong> Buy bounces from an uptrend line. Sell bounces from a downtrend line. A break of the line = potential reversal.`
+  },
+  {
+    icon: '📦', name: 'Supply & Demand Zones',
+    preview: 'Wide price areas (not lines) where big players placed large orders.',
+    content: `<strong>What it is:</strong> Instead of a single price line, zones are areas — boxes on the chart where big orders sit. More realistic than lines.<br><br><strong>Demand zone:</strong> Area where price dropped from, then shot up fast. Big buyers were there.<br><strong>Supply zone:</strong> Area where price rose from, then dropped fast. Big sellers were there.<br><br><strong>How to spot it:</strong> Look for a candle or few candles that moved away from an area very quickly. That fast move = big orders being filled.<br><br><strong>Trading it:</strong> When price returns to the zone, watch for rejection. Enter on confirmation, stop on the other side of the zone.`
+  },
+  {
+    icon: '🌊', name: 'Trend Identification',
+    preview: 'Is the market going up, down, or sideways? This is the most fundamental question.',
+    content: `<strong>Uptrend:</strong> Higher Highs (HH) and Higher Lows (HL). Each peak is higher than the last. Each dip is higher than the last dip.<br><br><strong>Downtrend:</strong> Lower Highs (LH) and Lower Lows (LL). Each peak is lower than the last. Each dip is lower too.<br><br><strong>Sideways:</strong> Price is ranging between two horizontal levels. No clear direction.<br><br><strong>Rule:</strong> Trade WITH the trend, not against it. If it's an uptrend, only look for buying opportunities. If downtrend, only look for sells.`
+  },
+  {
+    icon: '🔄', name: 'Pullbacks & Retests',
+    preview: 'Price never moves in a straight line. Pullbacks are your buying opportunities in an uptrend.',
+    content: `<strong>What is a pullback?</strong> In an uptrend, price moves up, pauses and dips slightly (pullback), then continues up. That dip is the pullback.<br><br><strong>Why it happens:</strong> Traders take profit. Price dips to find new buyers. Then the trend resumes.<br><br><strong>A retest:</strong> When price breaks a level (support becoming resistance or vice versa), it often comes back to test that same level before continuing.<br><br><strong>Trading it:</strong> Wait for the pullback to reach a support level or trendline. Look for a bullish candle signal. That's your entry in the trend direction.`
+  }
+];
+
+function buildLessons() {
+  const grid = document.getElementById('lessonGrid');
+  if (!grid || grid.children.length > 0) return;
+  lessons.forEach((l, i) => {
+    const card = document.createElement('div');
+    card.className = 'lesson-card';
+    card.innerHTML = `
+      <div class="lesson-header">
+        <div class="lesson-icon">${l.icon}</div>
+        <div>
+          <div class="lesson-name">${l.name}</div>
+          <div style="font-size:0.7rem;color:var(--muted);margin-top:2px">Tap to expand</div>
+        </div>
+      </div>
+      <div class="lesson-preview">${l.preview}</div>
+      <div class="lesson-body" id="lb${i}">
+        <div class="lesson-divider"></div>
+        <div class="lesson-content">${l.content}</div>
+      </div>
+    `;
+    card.onclick = () => {
+      const body = document.getElementById(`lb${i}`);
+      const expanded = body.classList.toggle('expanded');
+      card.classList.toggle('open', expanded);
+    };
+    grid.appendChild(card);
+  });
+}
+buildLessons();
+
+// ═══════════════════════════════════ MARKET STRUCTURE
+const structData = [
+  {
+    name: 'Highs & Lows',
+    visual: 'hl',
+    info: [
+      { title: 'Swing High', body: 'A peak in price — a candle (or group) where price went up then came back down. In an uptrend, you want to see higher swing highs each time.' },
+      { title: 'Swing Low', body: 'A trough in price — where price dipped down then bounced back up. In an uptrend, each swing low should be higher than the last.' }
+    ]
+  },
+  {
+    name: 'Break of Structure',
+    visual: 'bos',
+    info: [
+      { title: 'What is BOS?', body: 'When price breaks above the previous swing high (in an uptrend) or below a previous swing low (in a downtrend). It confirms the trend is continuing.' },
+      { title: 'Why it matters', body: 'BOS tells you the current trend is strong. If you\'re in a trade with the trend, BOS is confirmation. If price fails to make a BOS, it\'s a warning sign.' }
+    ]
+  },
+  {
+    name: 'Change of Character',
+    visual: 'choch',
+    info: [
+      { title: 'What is CHoCH?', body: 'A Change of Character happens when price breaks the OPPOSITE direction — signaling a potential reversal. In an uptrend, price making a Lower Low is a CHoCH.' },
+      { title: 'How to use it', body: 'CHoCH is an early warning that the trend might be switching. Wait for confirmation before trading the reversal — don\'t jump in at the first CHoCH.' }
+    ]
+  },
+  {
+    name: 'Ranging Markets',
+    visual: 'range',
+    info: [
+      { title: 'What is a range?', body: 'When price moves sideways — bouncing between a clear support and a clear resistance without making new highs or lows. The market is undecided.' },
+      { title: 'How to trade it', body: 'Buy near the bottom of the range (support), sell near the top (resistance). Be patient. Wait for a breakout if you want to trade the trend.' }
+    ]
+  }
+];
+
+function renderStructure() {
+  const tabsEl = document.getElementById('structTabs');
+  const contentsEl = document.getElementById('structContents');
+  if (tabsEl.children.length > 0) return;
+
+  structData.forEach((s, i) => {
+    const tab = document.createElement('button');
+    tab.className = 'struct-tab' + (i === 0 ? ' active' : '');
+    tab.textContent = s.name;
+    tab.onclick = () => {
+      document.querySelectorAll('.struct-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.struct-content').forEach(c => c.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(`sc${i}`).classList.add('active');
+    };
+    tabsEl.appendChild(tab);
+
+    const content = document.createElement('div');
+    content.className = 'struct-content' + (i === 0 ? ' active' : '');
+    content.id = `sc${i}`;
+    content.innerHTML = `
+      <div class="struct-visual">
+        <canvas id="structCanvas${i}" width="760" height="200"></canvas>
+      </div>
+      <div class="two-col">
+        ${s.info.map(inf => `<div class="info-block"><h4>${inf.title}</h4><p>${inf.body}</p></div>`).join('')}
+      </div>
+    `;
+    contentsEl.appendChild(content);
+
+    setTimeout(() => drawStructVisual(i, s.visual), 50);
+  });
+}
+
+function drawStructVisual(idx, type) {
+  const cvs = document.getElementById(`structCanvas${idx}`);
+  if (!cvs) return;
+  const ctx = cvs.getContext('2d');
+  const W = cvs.width, H = cvs.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = '#080610'; ctx.fillRect(0,0,W,H);
+
+  const drawLine = (x1,y1,x2,y2,color,w=2,dash=[]) => {
+    ctx.strokeStyle=color; ctx.lineWidth=w; ctx.setLineDash(dash);
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+    ctx.setLineDash([]);
+  };
+  const label = (x,y,text,color='#8b7aa8',size=11) => {
+    ctx.fillStyle=color; ctx.font=`${size}px Inter`; ctx.textAlign='center'; ctx.fillText(text,x,y);
+  };
+  const dot = (x,y,color,r=5) => {
+    ctx.fillStyle=color; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+  };
+
+  if (type === 'hl') {
+    const pts = [[60,160],[130,100],[200,130],[300,70],[380,95],[480,40],[560,65],[650,30]];
+    ctx.strokeStyle='#9b6dff'; ctx.lineWidth=2.5;
+    ctx.beginPath(); pts.forEach(([x,y],i) => i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)); ctx.stroke();
+    [[300,70,'HH'],[480,40,'HH'],[650,30,'HH']].forEach(([x,y,t]) => { dot(x,y,'#34d399'); label(x,y-14,t,'#34d399',10); });
+    [[200,130,'HL'],[380,95,'HL'],[560,65,'HL']].forEach(([x,y,t]) => { dot(x,y,'#c084fc'); label(x,y+16,t,'#c084fc',10); });
+    label(W/2,H-6,'Uptrend: Higher Highs + Higher Lows','#4a4268',11);
+  }
+
+  if (type === 'bos') {
+    const pts = [[50,160],[120,105],[200,130],[320,65],[400,90],[520,35]];
+    ctx.strokeStyle='#9b6dff'; ctx.lineWidth=2;
+    ctx.beginPath(); pts.forEach(([x,y],i) => i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)); ctx.stroke();
+    drawLine(320,65,600,65,'#34d399',1,[6,4]);
+    dot(320,65,'#34d399'); label(320,52,'Prev High','#34d399',10);
+    dot(520,35,'#f472b6',6); label(520,22,'BOS ✓','#f472b6',11);
+    drawLine(520,35,520,65,'#f472b6',1,[4,3]);
+    label(W/2,H-6,'Price breaks above previous high = Break of Structure','#4a4268',11);
+  }
+
+  if (type === 'choch') {
+    const pts = [[50,80],[130,40],[220,70],[330,30],[410,55],[500,100],[580,80],[660,130]];
+    ctx.strokeStyle='#9b6dff'; ctx.lineWidth=2;
+    ctx.beginPath(); pts.forEach(([x,y],i) => i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)); ctx.stroke();
+    dot(410,55,'#8b7aa8'); label(410,42,'Last HL','#8b7aa8',10);
+    drawLine(50,120,700,120,'#f87171',1,[6,4]);
+    dot(660,130,'#f87171',6); label(660,148,'CHoCH','#f87171',11);
+    label(W/2,H-6,'Price makes a Lower Low = Change of Character (possible reversal)','#4a4268',11);
+  }
+
+  if (type === 'range') {
+    drawLine(40,80,720,80,'#c084fc',1.5,[6,4]);
+    drawLine(40,160,720,160,'#f472b6',1.5,[6,4]);
+    const pts = [[50,155],[150,85],[260,160],[380,82],[490,155],[610,83],[700,155]];
+    ctx.strokeStyle='#9b6dff'; ctx.lineWidth=2;
+    ctx.beginPath(); pts.forEach(([x,y],i) => i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)); ctx.stroke();
+    label(30,78,'R','#c084fc',11); label(30,163,'S','#f472b6',11);
+    label(W/2,H-6,'Ranging market: price bounces between support and resistance','#4a4268',11);
+  }
+}
+
+// ═══════════════════════════════════ ENTRY MODELS
+const entryStepsData = [
+  {
+    n:'1', title:'The Trend Filter', body:'Before anything else — what is the trend on a higher timeframe? Daily or 4H. If the daily is bullish, you only look for buys. If bearish, only sells. This eliminates ~50% of bad trades immediately.'
+  },
+  {
+    n:'2', title:'Find Key Levels', body:'On the same or slightly lower timeframe, mark your support and resistance zones, supply and demand areas. These are the areas where price is likely to react. You only trade from these levels, never in the middle.'
+  },
+  {
+    n:'3', title:'Wait for a Pattern', body:'Don\'t trade the moment price reaches your level. Wait for a candlestick pattern to confirm the reaction — an engulfing, a pin bar, a doji. This pattern is your signal that price is actually rejecting the level.'
+  },
+  {
+    n:'4', title:'Entry & SL Placement', body:'Enter on the close of the confirmation candle (or next candle open). Place your stop loss just beyond the level — if you\'re buying from support, stop goes below the support zone. This keeps risk small.'
+  },
+  {
+    n:'5', title:'Set Your Take Profit', body:'Aim for at least 2:1 Risk/Reward minimum. If your stop is 20 pips, target at least 40 pips. This means you can be wrong more than you\'re right and still make money long term.'
+  }
+];
+
+const checklistData = [
+  'Is the higher timeframe trend in my favor?',
+  'Am I at a key support/resistance or supply/demand zone?',
+  'Is there a valid candlestick pattern confirming the move?',
+  'Is my stop loss clearly placed beyond the level?',
+  'Is my RR at least 2:1?',
+  'Is this trade with structure (BOS confirms trend)?'
+];
+
+function buildEntry() {
+  const container = document.getElementById('entrySteps');
+  if (!container || container.children.length > 0) return;
+  entryStepsData.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'entry-step';
+    div.innerHTML = `<div class="step-num">${s.n}</div><div class="step-body"><h4>${s.title}</h4><p>${s.body}</p></div>`;
+    container.appendChild(div);
+  });
+  const cl = document.getElementById('checklistItems');
+  if (!cl) return;
+  checklistData.forEach((item, i) => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;gap:12px;cursor:pointer;padding:8px 0;border-bottom:1px solid var(--border)';
+    row.innerHTML = `
+      <div id="chk${i}" style="width:20px;height:20px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;transition:all 0.2s;display:flex;align-items:center;justify-content:center;font-size:10px"></div>
+      <span style="font-size:0.88rem;color:var(--muted)">${item}</span>
+    `;
+    row.onclick = () => {
+      const chk = document.getElementById(`chk${i}`);
+      const checked = chk.dataset.checked === '1';
+      chk.dataset.checked = checked ? '0' : '1';
+      chk.style.background = checked ? 'transparent' : 'linear-gradient(135deg,var(--purple),var(--pink))';
+      chk.style.borderColor = checked ? 'var(--border)' : 'var(--purple)';
+      chk.textContent = checked ? '' : '✓';
+    };
+    cl.appendChild(row);
+  });
+}
+buildEntry();
+
+// ═══════════════════════════════════ RISK CALCULATOR
+function calcRisk() {
+  const bal = parseFloat(document.getElementById('cBalance').value) || 0;
+  const riskPct = parseFloat(document.getElementById('cRisk').value) || 0;
+  const sl = parseFloat(document.getElementById('cSL').value) || 1;
+  const tp = parseFloat(document.getElementById('cTP').value) || 1;
+  const dollarRisk = bal * riskPct / 100;
+  const rr = (tp / sl).toFixed(1);
+  const profit = dollarRisk * (tp / sl);
+  document.getElementById('rDollar').textContent = '$' + dollarRisk.toFixed(2);
+  document.getElementById('rRR').textContent = '1 : ' + rr;
+  document.getElementById('rProfit').textContent = '$' + profit.toFixed(2);
+}
+calcRisk();
+
+// Risk lessons
+const riskLessons = [
+  { icon: '💀', name: 'The 1–2% Rule', preview: 'Never risk more than 1-2% of your account on a single trade.', content: `<strong>Why:</strong> At 1% risk per trade, you'd need to lose 50 trades in a row to blow your account. At 10% risk, it only takes 10 losses.<br><br>Most beginners risk too much and blow up. Professionals survive long-term because they risk little and compound slowly.<br><br><strong>Example:</strong> $500 account × 1% = $5 max loss per trade. That seems small, but at 2:1 RR you'd make $10. Do that 100 times and the numbers add up.` },
+  { icon: '⚖️', name: 'Risk/Reward Ratio', preview: 'For every $1 you risk, how much do you stand to gain?', content: `<strong>Minimum RR: 2:1</strong> — You should always aim to make at least twice what you risk.<br><br><strong>Why it matters:</strong> At 2:1 RR, you only need to win 34% of trades to break even. At 3:1, you only need to win 25%.<br><br>This means you can lose more than you win and still be profitable. Most beginners don't understand this and that's why they lose money.` },
+  { icon: '🛑', name: 'Stop Loss Placement', preview: 'Your stop loss protects you from catastrophic loss. Never trade without one.', content: `<strong>Where to put it:</strong> Beyond the level that invalidates your trade idea. If you're buying at support, your stop goes below the support zone — because if price breaks below, your reason to be in the trade is gone.<br><br><strong>Common mistake:</strong> Putting stops too tight. Your stop should be at a logical level, not just X pips away. Let price breathe.` }
+];
+function buildRiskLessons() {
+  const grid = document.getElementById('riskLessons');
+  if (!grid || grid.children.length > 0) return;
+  riskLessons.forEach((l, i) => {
+    const card = document.createElement('div');
+    card.className = 'lesson-card';
+    card.innerHTML = `
+      <div class="lesson-header"><div class="lesson-icon">${l.icon}</div><div><div class="lesson-name">${l.name}</div></div></div>
+      <div class="lesson-preview">${l.preview}</div>
+      <div class="lesson-body" id="rl${i}"><div class="lesson-divider"></div><div class="lesson-content">${l.content}</div></div>
+    `;
+    card.onclick = () => {
+      document.getElementById(`rl${i}`).classList.toggle('expanded');
+      card.classList.toggle('open');
+    };
+    grid.appendChild(card);
+  });
+}
+buildRiskLessons();
+
+// ═══════════════════════════════════ QUIZ
+const quizData = [
+  { q: 'A Bullish Engulfing pattern appears after a downtrend. What does this signal?', opts: ['Trend will continue down','Possible reversal upward','No change in trend','Market is ranging'], ans: 1, explain: 'A Bullish Engulfing after a downtrend signals that buyers have overpowered sellers. It\'s a reversal signal — price may move upward.' },
+  { q: 'You see a Doji candle. What should you do?', opts: ['Buy immediately','Sell immediately','Wait and see what happens next','Ignore it completely'], ans: 2, explain: 'A Doji means indecision. Neither buyers nor sellers won. Wait for the next candle to show you the direction before trading.' },
+  { q: 'In an uptrend, what do you expect to see in terms of highs and lows?', opts: ['Lower Highs and Lower Lows','Higher Highs and Lower Lows','Higher Highs and Higher Lows','Equal Highs and Equal Lows'], ans: 2, explain: 'An uptrend is defined by Higher Highs (HH) and Higher Lows (HL). Each peak is higher and each dip is higher than the previous.' },
+  { q: 'What is a Break of Structure (BOS) in an uptrend?', opts: ['Price drops below the last low','Price breaks above the previous high','Price moves sideways','Price forms a doji'], ans: 1, explain: 'In an uptrend, a BOS happens when price successfully breaks above the previous swing high — confirming that the uptrend is continuing.' },
+  { q: 'Where should you place your stop loss when buying at support?', opts: ['Above resistance','At the entry price','Below the support zone','50 pips away always'], ans: 2, explain: 'Your stop goes below the support zone. If price breaks below support, your trade idea is wrong — so your stop should be at that point of invalidation.' },
+  { q: 'You have a $1000 account and risk 2% per trade. What is your max loss per trade?', opts: ['$5','$10','$20','$50'], ans: 2, explain: '$1000 × 2% = $20. This is the maximum dollar amount you should risk on any single trade to follow the 2% rule.' },
+  { q: 'A Hammer candle appears at the TOP of an uptrend. What is this pattern called?', opts: ['Inverted Hammer','Shooting Star','Hanging Man','Morning Star'], ans: 2, explain: 'The same shape as a hammer at the top of an uptrend is called a Hanging Man — and it\'s a bearish signal, not bullish.' },
+  { q: 'What does a Morning Star pattern signal?', opts: ['Continuation of a downtrend','Potential reversal from down to up','Continuation of an uptrend','Ranging market'], ans: 1, explain: 'The Morning Star is a 3-candle reversal pattern. It appears at the bottom of a downtrend and signals that buyers are taking control.' },
+  { q: 'If your stop loss is 20 pips and your take profit is 60 pips, what is your Risk/Reward ratio?', opts: ['1:1','1:2','1:3','2:1'], ans: 2, explain: 'RR = Take Profit ÷ Stop Loss = 60 ÷ 20 = 3. So your risk/reward is 1:3 — for every $1 you risk, you could make $3.' },
+  { q: 'What does a Change of Character (CHoCH) signal?', opts: ['Trend continuation','A possible trend reversal','Volume increase','Time to add to your position'], ans: 1, explain: 'A CHoCH happens when price breaks in the opposite direction of the current trend — warning you that the trend might be reversing.' },
+  { q: 'In a ranging market, where is the ideal place to buy?', opts: ['At resistance','In the middle of the range','At support','When price breaks out'], ans: 2, explain: 'In a range, you buy near support (bottom of range) and sell near resistance (top of range). Trading in the middle gives you bad risk/reward.' },
+  { q: 'A Three Black Crows pattern appears. What does this tell you?', opts: ['Strong bullish momentum','Strong bearish momentum','Market is undecided','Price will reverse upward'], ans: 1, explain: 'Three Black Crows = three consecutive bearish candles. This signals strong, sustained selling pressure — bearish momentum.' },
+  { q: 'What is the MOST important thing to check before entering any trade?', opts: ['The exact candle pattern','The higher timeframe trend direction','Your current profit/loss','The news calendar'], ans: 1, explain: 'Always check the higher timeframe trend first. Trading against the main trend dramatically reduces your win rate. The trend is your friend.' },
+  { q: 'An Inside Bar appears after a big bullish candle. What should you watch for?', opts: ['Immediate short entry','A breakout in either direction','A trend reversal only','Nothing, ignore it'], ans: 1, explain: 'An Inside Bar signals compression after a big move. Watch for a breakout: above the high = buy, below the low = sell.' },
+  { q: 'At minimum, what Risk/Reward ratio should you aim for on every trade?', opts: ['1:0.5','1:1','1:2','1:5'], ans: 2, explain: 'Always aim for at least 1:2 RR. This means at 2:1 you only need to be right 34% of the time to break even — protecting you long-term.' }
+];
+
+let qIdx = 0, score = 0, answered = false;
+
+function renderQuiz() {
+  const body = document.getElementById('quizBody');
+  if (qIdx >= quizData.length) {
+    body.innerHTML = `
+      <div style="text-align:center;padding:40px 0">
+        <div style="font-size:3rem;margin-bottom:16px">${score >= 12 ? '🎉' : score >= 8 ? '👍' : '💪'}</div>
+        <div style="font-family:'DM Serif Display',serif;font-size:2rem;margin-bottom:12px">You scored ${score}/${quizData.length}</div>
+        <div style="color:var(--muted);margin-bottom:28px">${score >= 12 ? 'Amazing! You really understand this 🌸' : score >= 8 ? 'Good progress! Review the sections and try again.' : 'Keep studying — you\'re building the foundation.'}</div>
+        <button class="btn btn-primary" onclick="qIdx=0;score=0;renderQuiz()">Try Again</button>
+      </div>
+    `;
+    document.getElementById('quizBar').style.width = '100%';
+    return;
+  }
+  const q = quizData[qIdx];
+  answered = false;
+  document.getElementById('quizBar').style.width = (qIdx / quizData.length * 100) + '%';
+  body.innerHTML = `
+    <div class="quiz-q">${q.q}</div>
+    <div class="quiz-options">
+      ${q.opts.map((o,i) => `<button class="quiz-opt" onclick="answerQuiz(${i})">${o}</button>`).join('')}
+    </div>
+    <div class="quiz-feedback" id="qFeedback"></div>
+    <div class="quiz-nav">
+      <span class="quiz-score">Question ${qIdx+1} of ${quizData.length} • Score: ${score}</span>
+      <button class="btn btn-primary" id="qNext" style="display:none" onclick="qIdx++;renderQuiz()">Next →</button>
+    </div>
+  `;
+}
+
+function answerQuiz(chosen) {
+  if (answered) return;
+  answered = true;
+  const q = quizData[qIdx];
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach((o,i) => {
+    o.disabled = true;
+    if (i === q.ans) o.classList.add('correct');
+    else if (i === chosen) o.classList.add('wrong');
+  });
+  const fb = document.getElementById('qFeedback');
+  const correct = chosen === q.ans;
+  if (correct) score++;
+  fb.className = 'quiz-feedback show ' + (correct ? 'correct' : 'wrong');
+  fb.textContent = (correct ? '✓ Correct! ' : '✗ Not quite. ') + q.explain;
+  document.getElementById('qNext').style.display = 'block';
+}
+renderQuiz();
+
+// ═══════════════════════════════════ PRACTICE MODE
+const scenarios = [
+  {
+    title: 'What would you do here?',
+    desc: 'Price has been trending down. It reaches a key support zone and forms a Hammer candle.',
+    question: 'What is the correct action?',
+    type: 'bull_bounce',
+    correct: 'long',
+    explain: '✓ Correct! A hammer at support during a downtrend is a potential reversal signal. You go long above the hammer\'s high with a stop below the wick.'
+  },
+  {
+    title: 'Resistance Rejection',
+    desc: 'Price has been rising and hits a strong resistance. A Bearish Engulfing pattern forms.',
+    question: 'What should you do?',
+    type: 'bear_reject',
+    correct: 'short',
+    explain: '✓ Correct! Bearish engulfing at resistance = go short. Sellers rejected the level hard. Stop above the resistance zone.'
+  },
+  {
+    title: 'Inside the Range',
+    desc: 'Price has been ranging for several candles. An Inside Bar forms in the middle of the range.',
+    question: 'What do you do?',
+    type: 'range',
+    correct: 'wait',
+    explain: '✓ Correct! An inside bar in the middle of a range gives no clear edge. Wait for a breakout or for price to reach the support/resistance edges before acting.'
+  },
+  {
+    title: 'Three Black Crows',
+    desc: 'After a strong rally, three consecutive bearish candles form, each closing lower.',
+    question: 'What does this signal?',
+    type: '3crows',
+    correct: 'short',
+    explain: '✓ Correct! Three Black Crows after a rally signals strong selling momentum. Look to sell on the next pullback up.'
+  },
+  {
+    title: 'Morning Star',
+    desc: 'After a downtrend: a big red candle, a tiny doji, then a large green candle that closes halfway into the red candle.',
+    question: 'What is the signal?',
+    type: 'morning_star',
+    correct: 'long',
+    explain: '✓ Correct! This is a Morning Star — a 3-candle bullish reversal pattern. Go long above the pattern high with stop below the low.'
+  },
+  {
+    title: 'Doji at Resistance',
+    desc: 'Price rallies to a key resistance zone. A Doji candle forms right at the level.',
+    question: 'What should you do?',
+    type: 'doji_res',
+    correct: 'wait',
+    explain: '✓ Correct! A Doji alone at resistance is indecision — not a signal. Wait for confirmation: if the next candle is bearish, then you have a short setup.'
+  },
+  {
+    title: 'Break of Structure',
+    desc: 'In an uptrend, price makes a new higher high, breaking the previous swing high clearly.',
+    question: 'What does this BOS tell you?',
+    type: 'bos_bull',
+    correct: 'long',
+    explain: '✓ Correct! A BOS to the upside confirms the uptrend is continuing. Wait for a pullback to the last support, then look for a buy opportunity.'
+  },
+  {
+    title: 'Change of Character',
+    desc: 'Price was in an uptrend making higher highs. Suddenly it drops below the last higher low.',
+    question: 'What does this mean?',
+    type: 'choch',
+    correct: 'wait',
+    explain: '✓ Correct! A CHoCH is a warning sign — not a definitive sell signal yet. Wait for confirmation that the trend has truly reversed before entering shorts.'
+  }
+];
+
+let scenIdx = 0;
+
+function renderScenario() {
+  const s = scenarios[scenIdx];
+  document.getElementById('practiceQuestion').textContent = s.question;
+  document.getElementById('scenarioCount').textContent = `Scenario ${scenIdx + 1} of ${scenarios.length}`;
+  drawPracticeChart(s.type);
+  const pr = document.getElementById('practiceResult');
+  pr.className = 'practice-result';
+  const btns = document.getElementById('practiceBtns');
+  btns.innerHTML = `
+    <button class="practice-btn long" onclick="checkPractice('long','${s.correct}','${s.explain.replace(/'/g,"\\'")}')">▲ Buy / Long</button>
+    <button class="practice-btn short" onclick="checkPractice('short','${s.correct}','${s.explain.replace(/'/g,"\\'")}')">▼ Sell / Short</button>
+    <button class="practice-btn neutral" onclick="checkPractice('wait','${s.correct}','${s.explain.replace(/'/g,"\\'")}')">⏸ Wait / Skip</button>
+  `;
+}
+
+function checkPractice(choice, correct, explain) {
+  const pr = document.getElementById('practiceResult');
+  const isCorrect = choice === correct;
+  pr.className = 'practice-result show';
+  pr.style.borderColor = isCorrect ? 'rgba(52,211,153,0.4)' : 'rgba(248,113,113,0.4)';
+  pr.style.background = isCorrect ? 'rgba(52,211,153,0.06)' : 'rgba(248,113,113,0.06)';
+  pr.innerHTML = `<div style="font-size:0.95rem;line-height:1.7;color:${isCorrect ? 'var(--bull)' : 'var(--bear)'}">${isCorrect ? explain : '✗ Not quite. ' + explain}</div>`;
+  document.querySelectorAll('.practice-btn').forEach(b => b.disabled = true);
+}
+
+function nextScenario() {
+  scenIdx = (scenIdx + 1) % scenarios.length;
+  renderScenario();
+}
+
+function drawPracticeChart(type) {
+  const cvs = document.getElementById('practiceCanvas');
+  const ctx = cvs.getContext('2d');
+  const W = cvs.width, H = cvs.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = '#080610'; ctx.fillRect(0,0,W,H);
+
+  ctx.strokeStyle = '#1e1830'; ctx.lineWidth=1;
+  for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(0,H*i/4);ctx.lineTo(W,H*i/4);ctx.stroke();}
+
+  const drawC = (cx,o,c,h,l,col) => {
+    const bw=28;
+    ctx.strokeStyle=col; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(cx,h); ctx.lineTo(cx,l); ctx.stroke();
+    const bt=Math.min(o,c); const bh=Math.max(Math.abs(c-o),4);
+    ctx.fillStyle=col; ctx.fillRect(cx-bw/2,bt,bw,bh);
+  };
+
+  if (type === 'bull_bounce') {
+    const pts = [[60,80],[120,120],[180,100],[250,150],[320,135],[390,170],[460,155],[530,190]];
+    ctx.strokeStyle='#9b6dff';ctx.lineWidth=1.5;ctx.setLineDash([]);
+    ctx.beginPath();pts.forEach(([x,y],i)=>i===0?ctx.moveTo(x,y):ctx.lineTo(x,y));ctx.stroke();
+    ctx.strokeStyle='#f472b6';ctx.lineWidth=1;ctx.setLineDash([6,4]);
+    ctx.beginPath();ctx.moveTo(0,195);ctx.lineTo(W,195);ctx.stroke();ctx.setLineDash([]);
+    drawC(610,195,185,200,240,'#34d399');
+    ctx.fillStyle='#f472b6';ctx.font='11px Inter';ctx.textAlign='left';ctx.fillText('Support Zone',10,210);
+  }
+  if (type === 'bear_reject') {
+    const pts = [[60,200],[130,165],[210,175],[290,140],[370,150],[450,120],[530,130]];
+    ctx.strokeStyle='#9b6dff';ctx.lineWidth=1.5;
+    ctx.beginPath();pts.forEach(([x,y],i)=>i===0?ctx.moveTo(x,y):ctx.lineTo(x,y));ctx.stroke();
+    ctx.strokeStyle='#c084fc';ctx.lineWidth=1;ctx.setLineDash([6,4]);
+    ctx.beginPath();ctx.moveTo(0,95);ctx.lineTo(W,95);ctx.stroke();ctx.setLineDash([]);
+    drawC(620,85,135,75,140,'#f87171');
+    ctx.fillStyle='#c084fc';ctx.font='11px Inter';ctx.textAlign='left';ctx.fillText('Resistance',10,88);
+  }
+  if (type === 'range') {
+    ctx.strokeStyle='#c084fc';ctx.lineWidth=1;ctx.setLineDash([6,4]);
+    ctx.beginPath();ctx.moveTo(0,80);ctx.lineTo(W,80);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,200);ctx.lineTo(W,200);ctx.stroke();ctx.setLineDash([]);
+    const rx=[[80,195],[170,85],[280,200],[380,82],[490,195],[590,130]];
+    ctx.strokeStyle='#9b6dff';ctx.lineWidth=1.5;
+    ctx.beginPath();rx.forEach(([x,y],i)=>i===0?ctx.moveTo(x,y):ctx.lineTo(x,y));ctx.stroke();
+    drawC(660,135,125,140,130,'#f87171');
+  }
+  if (type === '3crows') {
+    const pts = [[60,180],[150,130],[250,100],[350,80]];
+    ctx.strokeStyle='#9b6dff';ctx.lineWidth=1.5;
+    ctx.beginPath();pts.forEach(([x,y],i)=>i===0?ctx.moveTo(x,y):ctx.lineTo(x,y));ctx.stroke();
+    drawC(440,82,110,78,115,'#f87171');
+    drawC(520,112,138,108,142,'#f87171');
+    drawC(600,140,165,136,170,'#f87171');
+  }
+  if (type === 'morning_star') {
+    const pts = [[60,100],[160,130],[250,145]];
+    ctx.strokeStyle='#9b6dff';ctx.lineWidth=1.5;
+    ctx.beginPath();pts.forEach(([x,y],i)=>i===0?ctx.moveTo(x,y):ctx.lineTo(x,y));ctx.stroke();
+    drawC(360,145,185,140,190,'#f87171');
+    drawC(450,188,192,200,182,'#8b7aa8');
+    drawC(540,190,155,148,195,'#34d399');
+  }
+  if (type === 'doji_res') {
+    ctx.strokeStyle='#c084fc';ctx.lineWidth=1;ctx.setLineDash([6,4]);
+    ctx.beginPath();ctx.moveTo(0,95);ctx.lineTo(W,95);ctx.stroke();ctx.setLineDash([]);
+    const pts=[[60,200],[180,155],[300,120],[430,100]];
+    ctx.strokeStyle='#9b6dff';ctx.lineWidth=1.5;
+    ctx.beginPath();pts.forEach(([x,y],i)=>i===0?ctx.moveTo(x,y):ctx.lineTo(x,y));ctx.stroke();
+    drawC(560,97,97,140,60,'#8b7aa8');
+    ctx.fillStyle='#c084fc';ctx.font='11px Inter';ctx.textAlign='left';ctx.fillText('Resistance',10,88);
+  }
+  if (type === 'bos_bull') {
+    const pts=[[60,190],[150,140],[250,160],[360,100],[460,120],[580,60]];
+    ctx.strokeStyle='#9b6dff';ctx.lineWidth=1.5;
+    ctx.beginPath();pts.forEach(([x,y],i)=>i===0?ctx.moveTo(x,y):ctx.lineTo(x,y));ctx.stroke();
+    ctx.strokeStyle='#34d399';ctx.lineWidth=1;ctx.setLineDash([6,4]);
+    ctx.beginPath();ctx.moveTo(0,100);ctx.lineTo(W,100);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#34d399';ctx.font='10px Inter';ctx.textAlign='center';ctx.fillText('BOS ✓',580,50);
+  }
+  if (type === 'choch') {
+    const pts=[[60,190],[140,145],[240,160],[340,115],[440,130],[540,170],[640,195]];
+    ctx.strokeStyle='#9b6dff';ctx.lineWidth=1.5;
+    ctx.beginPath();pts.forEach(([x,y],i)=>i===0?ctx.moveTo(x,y):ctx.lineTo(x,y));ctx.stroke();
+    ctx.strokeStyle='#f87171';ctx.lineWidth=1;ctx.setLineDash([6,4]);
+    ctx.beginPath();ctx.moveTo(0,160);ctx.lineTo(W,160);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#f87171';ctx.font='10px Inter';ctx.textAlign='left';ctx.fillText('Last HL broken = CHoCH',10,178);
+  }
+}
+
+// ═══════════════════════════════════ INIT
+window.addEventListener('load', () => {
+  renderFirstPattern();
+  buildEntry();
+  renderQuiz();
+  updateProgress();
+});
+</script>
+</div><!-- /page-wrap -->
+</body>
+</html>
